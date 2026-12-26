@@ -1,0 +1,21 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: if [ -f nyala-android.zip ]; then unzip -o nyala-android.zip; fi
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Font Outfit + Inter
+        run: |
+          mkdir -p app/src/main/res/font
+          B=https://github.com/google/fonts/raw/main/ofl
+          curl -fL "$B/outfit/Outfit%5Bwght%5D.ttf" -o app/src/main/res/font/outfit.ttf
+          curl -fL "$B/inter/Inter%5Bopsz,wght%5D.ttf" -o app/src/main/res/font/inter.ttf
+      - run: gradle assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with: { name: nyala-debug-apk, path: app/build/outputs/apk/debug/*.apk }
